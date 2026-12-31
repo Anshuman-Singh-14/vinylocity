@@ -47,7 +47,7 @@ def licences(folder: Path) -> None:
         if name.lower() in NOT_INSIDE:
             continue
         texts = [f for f in package.files or [] if re.search(r"(licen[cs]e|copying|notice|authors)", f.name, re.I) and f.suffix not in (".py", ".pyc")]
-        parts = [f"{name} {package.version}\nLicence: {package.metadata['License-Expression'] or package.metadata['License'] or 'see below'}\n{package.metadata['Home-page'] or ''}"]
+        parts = [f"{name} {package.version}\nLicence: {package.metadata.get('License-Expression') or package.metadata.get('License') or 'see below'}\n{package.metadata.get('Home-page') or ''}"]
         parts += [Path(package.locate_file(f)).read_text("utf8", "replace") for f in texts if Path(package.locate_file(f)).is_file()]
         (folder / f"{name}.txt").write_text("\n\n".join(parts), "utf8")
     for name in ("react", "react-dom", "scheduler"):
