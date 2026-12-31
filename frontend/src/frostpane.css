@@ -1,0 +1,74 @@
+/* The glass look for a web page. It works in any browser and needs no other files.
+
+   Put class="frost" on <html>, and class="frost-pane" on each card. Without "frost", everything
+   is solid. Change the look with these variables, in your own :root rule.
+
+   To give the whole look one colour, put class="frost-color" on <html> as well and set
+   --frost-color, for example with an <input type="color">. */
+
+/* Declared like this, so that it can fade. */
+@property --frost-color { syntax: '<color>'; inherits: true; initial-value: #6ba6ff; }
+
+:where(:root) {
+  color-scheme: light dark;
+  --frost-base: light-dark(#f3f3f3, #202020);   /* the window's colour */
+  --frost-text: light-dark(#1b1b1b, #f5f5f5);
+  --frost-accent: light-dark(#2b6cd6, #6ba6ff); /* the tint */
+  --frost-glow: light-dark(#19a3a3, #4fe0d0);   /* a second colour in the corner */
+  --frost-on-accent: light-dark(#ffffff, #0b1a33); /* text on a button in the accent colour */
+  --frost-solid-pane: light-dark(#ffffff, #2b2b2b);
+  --frost-transparency: 40%;                    /* 0% is solid, 100% is clear */
+  --frost-tint: 0.3;                            /* 0 to 1 */
+  --frost-radius: 16px;
+}
+
+/* Everything from one colour. It is darkened in light mode and lightened in dark mode as far as
+   needed, so text stays readable. */
+:root:is(.frost-color, .frost-live) {
+  --frost-accent: light-dark(oklch(from var(--frost-color) min(l, 0.5) c h), oklch(from var(--frost-color) max(l, 0.7) c h));
+  --frost-glow: light-dark(oklch(from var(--frost-color) 0.6 c calc(h + 35)), oklch(from var(--frost-color) 0.7 c calc(h + 35)));
+  --frost-on-accent: light-dark(#ffffff, color-mix(in srgb, var(--frost-accent) 12%, #000000));
+  --frost-base: light-dark(color-mix(in srgb, var(--frost-accent) 6%, #ffffff), color-mix(in srgb, var(--frost-accent) 10%, #020202));
+  --frost-text: light-dark(color-mix(in srgb, var(--frost-accent) 15%, #141414), color-mix(in srgb, var(--frost-accent) 10%, #ffffff));
+  --frost-solid-pane: light-dark(#ffffff, color-mix(in srgb, var(--frost-accent) 17%, #060606));
+}
+
+/* The colour of what is behind the window. An app sets --frost-behind every 2 seconds, and each
+   fade runs into the next. All the glass is drawn again for each step, so there are 20 a second:
+   smooth to the eye, but less work. "!important" beats the user's own colour for as long. */
+:root.frost-live {
+  --frost-color: var(--frost-behind) !important;
+  transition: --frost-color 2s steps(40);
+}
+
+:where(:root) { background: var(--frost-base); color: var(--frost-text); }
+:root.frost { background: color-mix(in srgb, var(--frost-base) calc(100% - var(--frost-transparency)), transparent); }
+
+/* The tint, over the whole window. */
+.frost body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--frost-tint);
+  background:
+    radial-gradient(circle at 8% 30%, color-mix(in srgb, var(--frost-accent) 60%, transparent), transparent 55%),
+    radial-gradient(circle at 95% 95%, color-mix(in srgb, var(--frost-glow) 55%, transparent), transparent 50%),
+    color-mix(in srgb, var(--frost-accent) 45%, transparent);
+}
+
+:where(.frost-pane) {
+  background: var(--frost-solid-pane);
+  border: 1px solid light-dark(#0000001c, #ffffff1f);
+  border-radius: var(--frost-radius);
+}
+
+/* A pane of glass: barely filled, brighter where light would catch it. */
+.frost .frost-pane {
+  --edge: light-dark(#ffffffd9, #ffffff42);
+  background: linear-gradient(135deg, light-dark(#ffffff70, #ffffff12), light-dark(#ffffff2e, #ffffff05) 60%);
+  border-color: var(--edge);
+  box-shadow: inset 0 1px 0 var(--edge), 0 8px 24px light-dark(#00000012, #00000029);
+  backdrop-filter: blur(24px) saturate(1.5);
+}

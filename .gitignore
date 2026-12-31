@@ -1,0 +1,22 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+# Personal data and secrets: never commit these
+.env
+.env.*
+*.db
+*.db-*
+*.log
+*.jsonl
+dev-data/
+# The engine is not ours to commit
+*.dll
+src/vinylocity/engine/
+node_modules/
+# Built from frontend/ by "npm run build"
+src/vinylocity/web/
+*.tsbuildinfo

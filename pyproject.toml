@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "vinylocity"
+version = "0.2.0"
+description = "A fast music player for Windows, for people who keep their own collection"
+requires-python = ">=3.12"
+license = "GPL-3.0-or-later"
+authors = [{ name = "Anshuman Singh" }]
+dependencies = [
+    "fastapi>=0.115,<1",
+    "uvicorn[standard]>=0.30,<1",
+    "pywebview>=6.2,<7",
+    "pillow>=12",
+    "mutagen>=1.47",
+    "python-mpv>=1.0.7",
+    "watchdog>=6",
+    "psutil>=6",
+    "send2trash>=2",
+    "numpy>=2",
+    "soundfile>=0.13",
+    # Always pinned to GitHub tags: the bare names could belong to other people on PyPI.
+    "frostpane @ git+https://github.com/Anshuman-Singh-14/frostpane@v0.2.0",
+    "logloom @ git+https://github.com/Anshuman-Singh-14/logloom@v1.0.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9,<10", "httpx2>=2"]
+exe = ["pyinstaller>=6.22,<7"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vinylocity"]
+artifacts = ["src/vinylocity/web"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
