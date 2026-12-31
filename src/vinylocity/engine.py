@@ -1,5 +1,6 @@
 """Finds and loads mpv, which does the decoding and playing."""
 
+import ctypes
 import os
 import sys
 from pathlib import Path
@@ -24,6 +25,9 @@ def load():
     folder = next((folder for folder in folders() if (folder / DLL).is_file()), None)
     if folder is None:
         raise NoEngine(f"The audio engine ({DLL}) is missing.")
+    # Windows unloads its media controls when the last player closes, sometimes while one of their threads
+    # still runs, and then everything crashes. This keeps them loaded.
+    ctypes.windll.ole32.CoIncrementMTAUsage(ctypes.byref(ctypes.c_void_p()))
     before = os.environ["PATH"]
     os.environ["PATH"] = f"{folder}{os.pathsep}{before}"
     try:
